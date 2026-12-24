@@ -1,4 +1,4 @@
-// Baralho do Fala Mansa Uma carta por linha: PALAVRA:proibida,proibida,proibida,proibida,proibida
+// Baralho do Tuki. Uma carta por linha: PALAVRA:proibida,proibida,proibida,proibida,proibida
 // k = para menores (3 proibidas), f = fácil, m = médio, d = difícil, x = 18+
 window.CARTAS = {};
 CARTAS.f = `
