@@ -30,7 +30,7 @@ const chave = c => c.n + ':' + c.w;
 
 let cfg = Object.assign({
   n: 2, times: NOMES.map((nome, i) => ({ nome, cor: i })), modo: 'jogo', niveis: ['f', 'm'], tempo: 60,
-  fim: 'pontos', alvo: 30, rodadas: 5, pular: 1, porNivel: false, qtd: 8, som: true, vibra: true, maior: false,
+  fim: 'pontos', alvo: 30, rodadas: 5, pular: 1, porNivel: false, qtd: 8, som: true, vibra: true, anima: true, maior: false,
 }, ler('cfg', {}));
 let usadas = new Set(ler('usadas', [])), ruins = new Set(ler('ruins', []));
 let S = ler('jogo', null);          // partida em andamento
@@ -236,6 +236,7 @@ const TELAS = {
   ajustes() {
     const lig = (k, i, t) => `<button class="liga" data-a="cfg" data-k="${k}" data-v="${!cfg[k]}" aria-pressed="${cfg[k]}">${ic(i)}${t}</button>`;
     return ['', `${topo('Ajustes')}<div class="linha">${lig('som', 'som', 'Som')}${lig('vibra', 'vibra', 'Vibrar')}</div>
+      <button class="bt" data-a="cfg" data-k="anima" data-v="${!cfg.anima}">${ic(cfg.anima ? 'x' : 'play')}${cfg.anima ? 'Remover animações' : 'Ativar animações'}</button>
       <section class="p">${balao('cartas', 'Cartas usadas')}<div class="esp"><b class="num">${usadas.size}</b><button class="bt am peq" data-a="zerar" ${usadas.size ? '' : 'disabled'}>${ic('rep')}Zerar</button></div></section>
       <section class="p b">${balao('lixo', 'Cartas removidas')}<div class="esp"><b class="num">${ruins.size}</b><button class="bt peq" data-a="devolver" ${ruins.size ? '' : 'disabled'}>${ic('desf')}Devolver</button></div></section>${telaHistorico()}`];
   },
@@ -326,6 +327,7 @@ function mostra(t, topoDaPagina = true) {
   app.className = cls; app.innerHTML = html;
   const b = document.body;
   b.classList.toggle('noinicio', tela !== 'inicio');
+  b.classList.toggle('parado', !cfg.anima);
   b.classList.toggle('escuro', fundo === '#111');
   b.style.setProperty('--fundo', fundo || 'var(--jogo)');
   if (tela !== 'jogo') b.classList.remove('fimtempo'); else { ajusta(); anel(); }
@@ -334,21 +336,36 @@ function mostra(t, topoDaPagina = true) {
 }
 /* ---------- fogo: 3 ou mais acertos seguidos na rodada ---------- */
 const FOGO = 3;
-$('#fogo').innerHTML = ['alto', 'baixo'].map((lado, k) => `<div class="labareda ${lado}">${Array.from({ length: 11 }, (_, i) => {
-  const alt = [62, 88, 70, 100, 76, 92, 66, 98, 72, 90, 64][(i + k * 4) % 11];
-  return `<svg viewBox="0 0 60 100" preserveAspectRatio="none" style="left:${(1.5 + i * 8).toFixed(1)}%;height:${alt}%;animation-duration:${(.42 + (i * 7 % 5) * .09).toFixed(2)}s;animation-delay:-${(i * .37 % 1).toFixed(2)}s"><path d="M2 104C-3 70 22 56 17 5 36 22 36 38 42 46 46 38 45 30 44 24 60 48 62 78 57 104Z" fill="#f0561d" stroke="#111" stroke-width="4" vector-effect="non-scaling-stroke"/><path d="M14 104C10 82 27 72 24 44 38 58 49 80 45 104Z" fill="#ffc21a"/></svg>`;
-}).join('')}</div>`).join('') + `<div class="fumaca">${Array.from({ length: 9 }, (_, i) => `<i style="left:${6 + i * 11}%;width:${34 + i * 13 % 30}px;animation-delay:${(i * 5 % 7) * .04}s"></i>`).join('')}</div>`;
+/* coroa de fogo em volta dos pontos: dois desenhos parados que se alternam, leve para o celular */
+const coroa = quadro => {
+  const alturas = [[20, 40, 30, 58, 44, 62, 34, 46, 22], [26, 32, 44, 46, 60, 48, 48, 34, 28]][quadro], N = alturas.length, vento = quadro ? 5 : -4;
+  const camada = (R, escala, abre) => {
+    const ini = -Math.PI / 2 - abre, passo = 2 * abre / N, f = n => n.toFixed(1), P = a => [R * Math.cos(a), R * Math.sin(a)];
+    let d = 'M' + P(ini).map(f).join(' ');
+    alturas.forEach((alt, i) => {
+      const [x0, y0] = P(ini + i * passo), [x1, y1] = P(ini + (i + 1) * passo), h = alt * escala;
+      const tx = (x0 + x1) / 2 * 1.13 + vento, ty = Math.min(y0, y1) - h;                         // a ponta sempre sobe
+      d += `C${f(x0 * 1.16)} ${f(y0 - h * .35)} ${f(tx - 3)} ${f(ty + h * .5)} ${f(tx)} ${f(ty)}C${f(tx + 9)} ${f(ty + h * .4)} ${f(x1 * 1.12)} ${f(y1 - h * .3)} ${f(x1)} ${f(y1)}`;
+    });
+    return d + `A${R} ${R} 0 ${abre > Math.PI / 2 ? 0 : 1} 1 ${P(ini).map(f).join(' ')}Z`;
+  };
+  return `<svg viewBox="-110 -120 220 220"><path d="${camada(61, .95, 2.2)}" fill="#f0561d" stroke="#111" stroke-width="4" stroke-linejoin="round"/><path d="${camada(56, .52, 2)}" fill="#ffc21a"/></svg>`;
+};
+$('#fogo').innerHTML = `<div class="coroa"><div>${coroa(0)}</div><div>${coroa(1)}</div></div><div class="fumaca">${[-38, -14, 12, 36].map((x, i) => `<i style="left:${x}%;animation-delay:${i * .07}s"></i>`).join('')}</div>`;
 let aceso = false, limpaFumaca;
 function fogo() {
   const b = document.body, jogando = tela === 'jogo';
   let seq = 0; if (jogando) while (S.log.at(-1 - seq)?.r === 'ok') seq++;
   const arde = seq >= FOGO;
-  if (jogando) b.style.setProperty('--carta', $('.carta').offsetTop + 'px');
-  b.style.setProperty('--forca', Math.min(1.15, .7 + (seq - FOGO) * .15));   // cresce a cada acerto
+  if (jogando && (arde || aceso)) {
+    const c = $('.pt.eu').getBoundingClientRect(), f = $('#fogo').style;
+    f.width = f.height = c.width + 'px'; f.transform = `translate(${c.left}px,${c.top}px)`;
+    f.setProperty('--forca', Math.min(1.12, .94 + (seq - FOGO) * .06));   // cresce a cada acerto
+  }
   b.classList.toggle('quente', arde);
   if (arde && !aceso) { sopro(.7, 250, 900, .5); vibra([40, 40, 90]); }
   if (!arde && aceso && jogando) {
-    sopro(.8, 1500, 220, .35); b.classList.add('apagou');
+    sopro(.8, 1500, 220, .35); if (cfg.anima) b.classList.add('apagou');
     clearTimeout(limpaFumaca); limpaFumaca = setTimeout(() => b.classList.remove('apagou'), 1300);
   }
   if (arde || !jogando) b.classList.remove('apagou');
@@ -356,17 +373,20 @@ function fogo() {
 }
 function fase(f) { S.fase = f; salva(); mostra(f); }
 
-/* deixa a palavra o maior possível dentro do painel */
+/* maior tamanho de letra que cabe, em poucas medições */
+function maior(min, max, aplica, cabe) {
+  aplica(max); if (cabe()) return;
+  for (let n = 0; n < 7; n++) { const m = (min + max) / 2; aplica(m); if (cabe()) min = m; else max = m; }
+  aplica(min);
+}
 function ajusta() {
   const h = $('#alvo'); if (!h) return;
-  const cx = h.parentElement, st = getComputedStyle(cx), larg = cx.clientWidth - parseFloat(st.paddingLeft) * 2, alt = (cx.clientHeight - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom)) * (/[çqj]/i.test(h.textContent) ? .88 : 1);   // folga para a cedilha
-  h.style.fontSize = '14px';
-  let s = Math.min(170, alt / .86);
-  do { h.style.fontSize = s + 'px'; s -= 2; } while (s > 14 && (h.scrollWidth > larg + 1 || h.offsetHeight > alt + 1));
+  const cx = h.parentElement, st = getComputedStyle(cx), larg = cx.clientWidth - parseFloat(st.paddingLeft) * 2;
+  const alt = (cx.clientHeight - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom)) * (/[çqj]/i.test(h.textContent) ? .88 : 1);   // folga para a cedilha
+  maior(14, Math.min(170, alt / .86), s => h.style.fontSize = s + 'px', () => h.scrollWidth <= larg + 1 && h.offsetHeight <= alt + 1);
   // proibidas: todas do mesmo tamanho, o maior que couber em altura e largura
-  const ul = $('.nao ul'), ls = [...ul.children];
-  let f = Math.min(84, ul.clientHeight / ls.length * .97);
-  do { ul.style.fontSize = f + 'px'; f -= 1.5; } while (f > 18 && ls.some(li => li.lastElementChild.offsetHeight > (f + 1.5) * 1.3 || li.scrollWidth > ul.clientWidth));
+  const ul = $('.nao ul'), ls = [...ul.children], lu = ul.clientWidth; let f;
+  maior(18, Math.min(84, ul.clientHeight / ls.length * .97), s => ul.style.fontSize = (f = s) + 'px', () => ls.every(li => li.lastElementChild.offsetHeight <= f * 1.3 && li.scrollWidth <= lu));
 }
 /* nome do time grande no painel "Passe o celular" */
 function ajustaNome() {
@@ -452,13 +472,14 @@ function corre() {
   fimEm = performance.now() + S.resta; proxTique = 0;
   clearInterval(laco); laco = setInterval(bate, 40); telaAcesa(true); bate();
 }
-function anel() { const a = $('.anel'); if (a) a.style.strokeDashoffset = 100 - 100 * S.resta / totalRodada(); }
+let anelEm = 0;
+function anel() { anelEm = S.resta; const a = $('.anel'); if (a) a.style.strokeDashoffset = 100 - 100 * S.resta / totalRodada(); }
 function para() { clearInterval(laco); laco = null; }
 function bate() {
   const agora = performance.now(); S.resta = Math.max(0, fimEm - agora);
   const r = S.resta / 1000, seg = $('#seg'), txt = String(Math.ceil(r));
   if (seg && seg.textContent !== txt) { seg.textContent = txt; seg.classList.toggle('largo', txt.length > 2); }
-  anel();
+  if (Math.abs(S.resta - anelEm) > 240) anel();
   const reta = r <= 15 && r > 0;
   document.body.classList.toggle('fimtempo', reta);
   if (reta && agora >= proxTique) {
@@ -602,7 +623,7 @@ const ACOES = {
   corrige(d) { S.log[+d.i].r = d.v; salva(); mostra(null, false); },
   ruim(d) { const k = chave(S.log[+d.i].c); ruins.has(k) ? ruins.delete(k) : ruins.add(k); gravar('ruins', [...ruins]); mostra(null, false); },
   confirmar() { confirmaRodada(); },
-  revanche() { cfg = Object.assign(cfg, JSON.parse(JSON.stringify(S.cfg)), { som: cfg.som, vibra: cfg.vibra }); novaPartida(); },
+  revanche() { cfg = Object.assign(cfg, JSON.parse(JSON.stringify(S.cfg)), { som: cfg.som, vibra: cfg.vibra, anima: cfg.anima }); novaPartida(); },
   voltaVitoria() { const f = JSON.parse(S.foto); hist.length = Math.min(hist.length, f.hist); gravar('hist', hist); delete f.hist; Object.assign(S, f, { foto: null, fase: 'jogo', desempate: null, houveDesempate: false }); salva(); mostra('jogo'); pausaDeNovo(); },
   encerrar() { S = null; salva(); mostra('inicio'); },
 };

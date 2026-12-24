@@ -1,5 +1,5 @@
 // Guarda o jogo no celular para funcionar sem internet.
-const CACHE = 'fala-mansa-1';
+const CACHE = 'fala-mansa-3';
 const ARQUIVOS = ['./', 'index.html', 'jogo.js', 'cartas.js', 'titulo.woff2', 'texto.woff2', 'manifest.webmanifest', 'icone-192.png', 'icone-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => /^(nao-fala|fala-mansa)-/.test(k) && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
