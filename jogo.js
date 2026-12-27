@@ -1,7 +1,7 @@
 'use strict';
 /* Tuki: Batu, 3 Vezes, Tá na Cara e Mímica. Tudo roda no celular; nada sai dele. */
 
-const VERSAO = 39;   // igual ao número do sw.js
+const VERSAO = 40;   // igual ao número do sw.js
 const $ = s => document.querySelector(s);
 const app = $('#app'), jan = $('#jan');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -179,11 +179,10 @@ const som = {
   ok() { nota(523, 0, .16, .45, 0, 2200); nota(659, .09, .16, .45, 0, 2200); nota(784, .18, .42, .5, 0, 2200); },
   pulo() { sopro(.26, 500, 2600, .4); nota(294, 0, .24, .45, 587, 1600); },
   tabu() { for (const t of [0, .22]) { nota(208, t, t ? .42 : .17, .45, t ? 165 : 0, 1300); nota(220, t, t ? .42 : .17, .36, t ? 175 : 0, 1300); } },
-  /* Bons Sonhos: harpa que sobe e estrelinhas que caem, como cena de sonho; sempre igual, só para dizer que a carta mudou */
+  /* Bons Sonhos: harpa curtinha e suave, como cena de sonho; sempre igual, só para dizer que a carta mudou */
   carta() {
-    [392, 440, 494, 587, 740, 784, 880, 988, 1175, 1480].forEach((f, i) => nota(f, i * .055, .75 - i * .02, .2 + i * .008, 0, 3600));
-    [1568, 1175, 1480, 988].forEach((f, i) => nota(f, .62 + i * .13, .8, .2 - i * .02, 0, 4200));
-    nota(392, .62, 1.3, .2, 0, 2400); nota(587, .62, 1.3, .16, 0, 2400);
+    [392, 494, 587, 784, 988].forEach((f, i) => nota(f, i * .042, .27, .15, 0, 2800));
+    nota(1175, .21, .3, .13, 0, 3000); nota(587, .21, .3, .09, 0, 2000);
   },
   fim() { [0, .3, .6].forEach(t => nota(196, t, .3, .65, 165)); nota(131, .9, 1.4, .8, 82); nota(196, .9, 1.4, .35, 123); },
   tique(r, forte) { nota(forte ? 150 : 118, 0, .2, .55 + (15 - r) * .02, forte ? 78 : 66, 600); },
@@ -1241,7 +1240,7 @@ function pausaSonho() {
   $('#jfim').onclick = () => { pergunta('Encerrar partida?', 'Vale o placar atual, sem este sonho.', 'Encerrar', () => acaba(true)); $('#jnao').onclick = () => { fecha(); S.bs.on = true; mostra('bsNoite'); pausaSonho(); }; };
 }
 /* o Sonhador está ouvindo: som e vibração são sempre os mesmos, seja qual for o resultado */
-const avisoIgual = () => { som.carta(); vibra([70, 50, 70]); };
+const avisoIgual = () => { som.carta(); vibra(40); };
 /* quem ajuda quem: recebe acertos, erros e se o Sonhador lembrou de tudo */
 function pontosSonho(p, a, b, tudo) {
   if (!p) return a + (tudo && a ? 2 : 0); if (p === 'a') return a; if (p === 'b') return b;
