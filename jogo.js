@@ -40,11 +40,12 @@ const JOGOS = {
   stop: { nome: 'Stop', dif: 'FÁCIL', frase: 'Uma palavra para cada letra, antes que o tempo acabe.', ic: 'teclado', cor: '#741535', fundo: '#d98ca5', ind: 2 },
   mansa: { nome: 'Batu', dif: 'MODERADO', frase: 'Seu time adivinha sem dizer as palavras proibidas.', ic: 'boca', cor: '#d9560b', fundo: '#d9560b' },
   impostor: { nome: 'Impostor', dif: 'MODERADO', frase: 'Alguém recebeu uma palavra diferente. Será que é você?', ic: 'olho', cor: '#505050', fundo: '#d8d2c4', ind: 3 },
+  sonho: { nome: 'Bons Sonhos', dif: 'MODERADO', frase: 'Adivinhe de olhos fechados. Nem todo mundo quer ajudar.', ic: 'lua', cor: '#3a357f', fundo: '#6f6bc4', ind: 4 },
   denovo: { nome: '3 Vezes', dif: 'DIFÍCIL', frase: '3 rodadas de regras diferentes com as mesmas palavras.', ic: 'rep', cor: '#7a4391', fundo: '#c9a9e2' },
 };
 /* cada jogo lembra o próprio tempo, cartas e meta, e tem a própria partida em andamento */
 const PROPRIO = ['tempo', 'fim', 'alvo', 'rodadas', 'monte', 'niveis', 'porNivel', 'banco'];
-const PADRAO = { mansa: {}, denovo: { tempo: 60, monte: 30, niveis: ['f', 'm'] }, testa: { tempo: 60, fim: 'pontos', alvo: 30, niveis: ['f', 'm'] }, mimica: { tempo: 90, fim: 'pontos', alvo: 10, niveis: ['f'] }, stop: { tempo: 10, fim: 'rodadas', rodadas: 5 }, impostor: { niveis: ['f', 'm'] } };
+const PADRAO = { mansa: {}, denovo: { tempo: 60, monte: 30, niveis: ['f', 'm'] }, testa: { tempo: 60, fim: 'pontos', alvo: 30, niveis: ['f', 'm'] }, mimica: { tempo: 90, fim: 'pontos', alvo: 10, niveis: ['f'] }, stop: { tempo: 10, fim: 'rodadas', rodadas: 5 }, impostor: { niveis: ['f', 'm'] }, sonho: { tempo: 120, fim: 'sonhos' } };
 const individual = () => !!JOGOS[jg()].ind;
 const chaveS = () => cfg.jogo === 'mansa' ? 'jogo' : 'jogo-' + cfg.jogo;
 const jg = () => S ? S.cfg.jogo || 'mansa' : cfg.jogo;
@@ -83,7 +84,7 @@ function guardaFamilia(novas) {
   gravar('familia', familia); gravar('ruins', [...ruins]); montaFamilia();
 }
 /* partidas prontas: tempo e pontos (no 3 Vezes, tempo e cartas) */
-const RITMO = { mansa: [[30, 10], [60, 30], [90, 60]], denovo: [[30, 20], [60, 30], [60, 50]], testa: [[30, 20], [60, 30], [90, 60]], mimica: [[60, 5], [90, 10], [120, 20]], stop: [[5, 3], [10, 5], [15, 8]], impostor: [] };
+const RITMO = { mansa: [[30, 10], [60, 30], [90, 60]], denovo: [[30, 20], [60, 30], [60, 50]], testa: [[30, 20], [60, 30], [90, 60]], mimica: [[60, 5], [90, 10], [120, 20]], stop: [[5, 3], [10, 5], [15, 8]], impostor: [], sonho: [] };
 const RITMOS = () => RITMO[cfg.jogo].map((x, i) => [['Relâmpago', 'Clássica', 'Maratona'][i], ...x]);
 const daCasa = () => cfg.jogo === 'mansa' && cfg.modo === 'casa';
 const ritmoAtual = () => cfg.fim === 'banco' && !daCasa() && cfg.jogo !== 'denovo' ? 3 : RITMOS().findIndex(([, t, a]) => cfg.tempo === t && (daCasa() || (cfg.jogo === 'denovo' ? cfg.monte === a : cfg.jogo === 'stop' ? cfg.rodadas === a : cfg.fim === 'pontos' && cfg.alvo === a)));
@@ -102,7 +103,7 @@ if (ler('cores', 1) !== 2) {
   if (S) { troca(S.times); gravar('jogo', S); }
   gravar('cores', 2);
 }
-let tela = 'armario', corAberta = -1, aba = 0, histAberto = false, maisAberto = false;
+let rolagem = 0, tela = 'armario', corAberta = -1, aba = 0, histAberto = false, maisAberto = false;
 const salvaCfg = () => gravar('cfg', cfg);
 const salva = () => gravar(chaveS(), S);
 
@@ -234,6 +235,7 @@ function poePessoas(txt) {
 
 /* ---------- pedaços de tela ---------- */
 const IC = {
+  lua: '<path d="M20 4a12 12 0 1 0 8 17A11 11 0 0 1 20 4z" fill="currentColor"/>',
   teclado: '<path d="M3 5h7v7H3zM12.500 5h7v7h-7zM22 5h7v7h-7zM3 20h7v7H3zM22 20h7v7h-7z"/><circle cx="16" cy="21" r="5" fill="currentColor"/>',
   testa: '<path d="M8 30v-6q-5-3-5-10Q3 3 15 3h1M14 20q3 2 6 0M20 30v-4h5v-7"/><path d="M15 6h14v8H15z" fill="currentColor"/>', um: '<path d="m10 10 7-5v22M10 27h14"/>',
   esq: '<path d="M21 5 10 16l11 11"/>', dir: '<path d="m11 5 11 11-11 11"/>', cima: '<path d="M5 21 16 10l11 11"/>', raio: '<path d="M18 3 6 18h9l-2 11 13-16h-9z" fill="currentColor" stroke-width="2"/>', mao: '<path d="M9 17V8q0-2 2-2t2 2v7V5q0-2 2-2t2 2v10V7q0-2 2-2t2 2v11l3-4q2-2 4 0l-6 11q-2 4-7 4-8 0-8-8z"/>',
@@ -304,6 +306,7 @@ const GUIA = {
   testa: () => `<section class="p">${balao('testa', 'Mexa o celular')}${movimentos()}</section>${leitura('Leia para todos os jogadores:', ['Quem adivinha segura o celular deitado na testa, com a tela virada para o time.', 'O time dá as dicas. Vale falar, imitar e fazer som.', 'Ninguém pode dizer a palavra que está na tela. Se alguém disser, pule a carta.', ...(guiaBanco ? [] : ['Cada acerto vale 2 pontos. Cada pulo tira 1.']), 'Depois de cada movimento, volte o celular para a testa.', 'Segure firme, com as duas mãos.'], 'b')}`,
   stop: () => `${leitura('Leia para todos os jogadores:', ['O celular fica no meio da mesa. É cada um por si, e qualquer um pode tocar na tela.', 'Leiam o tema em voz alta e toquem em COMEÇAR. O tema some, e a tela vira um teclado!', 'Na sua vez, diga uma palavra do tema e toque na primeira letra dela.', 'A letra trava, e o tempo recomeça para o próximo.', 'O tempo acabou? STOP! O tema termina.', ...(cfg.exato ? ['Cada um conta de cabeça quantas palavras falou.', 'No fim do tema, vocês marcam os acertos de cada pessoa. Ganha quem tiver mais.'] : ['Cada um lembra, mais ou menos, quantas palavras falou.', 'Quem falou menos perde a rodada. No fim, ninguém quer ser quem mais perdeu!'])])}<section class="p b">${balao('duvida', 'E se...')}<ul class="nv"><li>Tocou na letra errada? Toque nela de novo para soltar.</li><li>Esqueceram o tema? Toque em ${ic('pausa')} para ver.</li><li>Tem acento? “ÁGUA” vale na letra A.</li><li>Repetiu a palavra? Não vale.</li></ul></section>`,
   impostor: () => `<section class="p">${balao('gente', 'Quem é quem')}${vis([[CHIP('Civis'), 'A maioria. Todos têm a mesma palavra.'], [CHIP('Impostor'), 'Tem uma palavra parecida, mas diferente. E não sabe disso!'], [CHIP('Mr. White'), 'Não recebe palavra nenhuma. Ele sabe quem é e precisa disfarçar.']])}</section>${leitura('Leia para todos os jogadores:', ['O celular passa de mão em mão. Cada um vê a sua palavra sozinho, sem mostrar a ninguém.', 'Ninguém sabe se é civil ou impostor. Descubra pelas dicas dos outros!', 'Na ordem, cada um dá uma dica com uma palavra só, sem dizer a própria palavra.', 'Conversem. Depois, contem 3, 2, 1 e apontem para quem vocês querem eliminar.', 'O app conta quem a pessoa era. Se sobrar algum infiltrado, tem outra volta de dicas.', 'Mr. White eliminado ainda pode tentar adivinhar a palavra dos civis. Se acertar, ganha sozinho!'], 'b')}<section class="p">${balao('estrela', 'Quem ganha')}${vis([[CHIP('Civis'), 'Ganham 1 ponto cada um, se eliminarem todos os infiltrados.'], [CHIP('Infiltrados'), 'Ganham 3 pontos cada um que restar, se sobrar só 1 civil.']])}</section>`,
+  sonho: () => `<section class="p">${balao('lua', 'Quem é quem')}${vis([[CHIP('Sonhador'), 'Fica de olhos fechados e tenta adivinhar as palavras.'], [CHIP('Anjinho'), 'Dá dicas boas. Quer que o Sonhador acerte.'], [CHIP('Bicho-Papão'), 'Dá dicas ruins. Quer que o Sonhador erre.'], [CHIP('Vira-Casaca'), 'Fica do lado de quem estiver ganhando. O sonho dele é um empate!']])}</section>${leitura('Leia para todos os jogadores:', ['O celular passa de mão em mão, e cada um vê o seu papel em segredo.', 'O Sonhador fecha os olhos. O celular fica no meio da mesa, com a palavra na tela.', 'Na ordem, cada um dá uma dica com uma palavra só. Demorou 5 segundos? Passa a vez.', 'O Sonhador pode dar um palpite quando quiser, mas só um por palavra. Também pode dizer “passo”.', 'Alguém toca no resultado. Ninguém pode contar ao Sonhador se ele acertou ou errou!', 'No fim, ainda de olhos fechados, o Sonhador conta o sonho usando as palavras que adivinhou.', 'Todo mundo sonha uma vez. Ganha quem tiver mais pontos.'], 'b')}${proibido(['Dizer mais de uma palavra', 'Dizer parte da resposta ou palavra da mesma família', 'Dizer palavra com som parecido', 'Traduzir'])}<section class="p b">${balao('estrela', 'Pontos')}${vis([[CHIP('Anjinho'), '1 ponto por acerto.'], [CHIP('Bicho-Papão'), '1 ponto por erro ou “passo”.'], [CHIP('Sonhador'), '1 ponto por acerto, e mais 2 se lembrar de todos ao contar o sonho.'], [CHIP('Vira-Casaca'), 'Pontua igual ao lado que tiver mais. Se acertos e erros empatarem, ganha o dobro!'], [CHIP('Dica proibida'), 'Tira 1 ponto de quem falou.']])}</section>`,
   mimica: () => `${deslize(tres('+1', 0, true, 'Falou ou fez som', S && !S.cfg.livre && tela === 'antes' ? 'Pular. Até 3 por rodada, sem custo' : 'Pular, sem custo'))}${leitura('Leia para todos os jogadores:', ['Represente a palavra só com o corpo.', 'Vale mostrar nos dedos quantas palavras são.', 'Vale fazer sinal de “perto” ou “longe” para o seu time.', 'Se for uma expressão, ela precisa ser dita por inteira.'], 'b')}${proibido(['Falar', 'Fazer som', 'Mexer a boca como se falasse', 'Desenhar letras no ar', 'Apontar para objetos'])}`,
 };
 const BOTAO = 'Se preferir, toque nos botões embaixo da carta.';
@@ -355,7 +358,7 @@ const TELAS = {
     const J = JOGOS[cfg.jogo];
     return ['inicio', `
       <button class="ic fechar" data-a="armario" aria-label="Fechar ${J.nome} e voltar aos jogos">${ic('x')}</button>
-      <div class="marca"><h1 class="balao ${J.nome.length > 7 ? 'nove' : J.nome.length > 6 ? 'dois' : J.nome.length > 5 ? 'seis' : ''}" aria-label="${J.nome}">${torto(J.nome)}</h1><em class="dif">${J.dif}</em></div>
+      <div class="marca"><h1 class="balao ${J.nome.length > 10 ? 'duas' : J.nome.length > 7 ? 'nove' : J.nome.length > 6 ? 'dois' : J.nome.length > 5 ? 'seis' : ''}" aria-label="${J.nome}">${torto(J.nome)}</h1><em class="dif">${J.dif}</em></div>
       <div class="cena" style="--t:${J.fundo}"><img src="${pose(cfg.jogo)}" alt=""></div>
       <nav class="menu">
         <button class="bt az gr" data-a="${tem ? 'continuar' : 'setup'}">${ic('play')}${tem ? 'Continuar' : 'Jogar'}</button>
@@ -415,7 +418,7 @@ const TELAS = {
     const J = cfg.jogo, x = JOGOS[J], falta = x.ind - pessoas.length;
     return ['', `${topo(x.nome)}
       ${secPessoas(falta > 0 ? `Mínimo de ${x.ind} pessoas.` : 'Deixem os nomes na ordem em que estão sentados.')}
-      ${J === 'stop' ? `<section class="p b">${balao('raio', 'Ritmo')}<div class="op ritmo">${RITMOS().map(([n, t, a], i) => `<button data-a="ritmo" data-i="${i}" aria-pressed="${ritmoAtual() === i}"><strong>${n}</strong><span>${t}s ${ic('cartas')}${a}</span></button>`).join('')}</div></section>
+      ${J === 'sonho' ? `<section class="p b">${balao('tempo', 'Tempo de cada sonho')}${opcoes('tempo', [[60, '1 min'], [90, '1:30'], [120, '2 min'], [180, '3 min']], cfg.tempo)}<p class="dica">Cada pessoa sonha uma vez.</p></section>${falta > 0 ? '' : `<section class="p">${balao('olho', 'Quem é quem')}${[['a', 'Anjinhos'], ['b', 'Bichos-Papões']].map(([k, n]) => `<div class="esp"><span>${n}</span><div class="passo"><button data-a="elenco" data-k="${k}" data-d="-1" ${podeElenco(k, -1) ? '' : 'disabled'} aria-label="Menos">−</button><b class="num">${elencoSonho()[k]}</b><button data-a="elenco" data-k="${k}" data-d="1" ${podeElenco(k, 1) ? '' : 'disabled'} aria-label="Mais">+</button></div></div>`).join('')}<div class="esp"><span>Vira-Casacas</span><b class="num civis">${viras(elencoSonho())}</b></div><p class="dica">${elencoSonho().b > elencoSonho().a ? 'Ser Bicho-Papão é difícil, por isso eles são maioria.' : 'Com tantos Anjinhos, o Sonhador vai ter vida fácil.'}</p></section>`}` : J === 'stop' ? `<section class="p b">${balao('raio', 'Ritmo')}<div class="op ritmo">${RITMOS().map(([n, t, a], i) => `<button data-a="ritmo" data-i="${i}" aria-pressed="${ritmoAtual() === i}"><strong>${n}</strong><span>${t}s ${ic('cartas')}${a}</span></button>`).join('')}</div></section>
       <details class="mais" ${maisAberto ? 'open' : ''}><summary class="bt peq">${ic('eng')}Personalizar</summary><div>
       <section class="p">${balao('tempo', 'Tempo de cada um')}${opcoes('tempo', [[5, '5s'], [10, '10s'], [15, '15s'], [20, '20s']], cfg.tempo)}</section>
       <section class="p b">${balao('cartas', 'Quantos temas?')}<div class="meio">${passo('rodadas')}</div></section>
@@ -498,6 +501,58 @@ const TELAS = {
       <section>${balao('trofeu', 'Placar')}<div class="placar ${S.times.length > 5 ? 'duas' : ''}" style="margin-top:14px">${ordem().map(i => placa(i, T(i).pts)).join('')}</div></section>
       <button class="bt az gr" data-a="outraImp">${ic('rep')}Outra rodada</button>
       <button class="bt" data-a="acabaImp">${ic('bandeira')}Encerrar</button>`];
+  },
+
+  /* ----- Bons Sonhos ----- */
+  bsVer() {
+    const L = despertos(), i = L[S.i], t = T(i), P = SPAPEL[S.papel[i]], tit = `${S.i + 1} de ${L.length}`;
+    if (!S.aberto) return ['', `${topo(tit)}
+      <section class="p passe cheio" style="--fill:${corDe(t.cor)}">${balao('cel', 'Passe o celular')}<h2><span>${esc(t.nome)}</span></h2><p>Só você pode olhar a próxima tela.</p></section>
+      ${S.i ? '' : `<p class="aviso2">${esc(T(S.vez).nome)} vai sonhar e não recebe papel.</p>`}
+      <div id="barra"><button class="bt az gr" data-a="bsAbre">${ic('olho')}Ver</button></div>`, t.cor];
+    return ['', `${topo(tit)}
+      <section class="p passe cheio segredo" style="--fill:#111"><p>Você é o</p><h2><span>${P[0]}</span></h2><p>${P[1]}</p></section>
+      <div id="barra"><button class="bt az gr" data-a="bsFecha">${ic('ok')}Esconder</button></div>`];
+  },
+  bsPronto() {
+    const t = T(S.vez), L = despertos();
+    return ['', `${topo(`Sonho ${S.rod} de ${S.times.length}`)}
+      <section class="p passe cheio" style="--fill:${corDe(t.cor)}">${balao('lua', 'Feche os olhos')}<h2><span>${esc(t.nome)}</span></h2><p>Só abra quando mandarem!</p></section>
+      <section class="p b">${balao('boca', 'Ordem das dicas')}<ol class="ordem">${L.map(i => `<li style="--t:${corDe(T(i).cor)}">${esc(T(i).nome)}</li>`).join('')}</ol></section>
+      <p class="aviso2">Deixem o celular no meio da mesa.</p>
+      <div id="barra"><button class="bt az gr" data-a="bsDorme">${ic('play')}Começar</button></div>`, t.cor];
+  },
+  bsNoite() {
+    const s = S.bs;
+    return ['telasonho', `<div class="faixa"><button data-a="pausar" aria-label="Pausar">${ic('pausa')}</button><div class="tempo"><i></i><b id="segstop">${mmss(s.resta)}</b></div><button data-a="bsDesfaz" aria-label="Desfazer" ${s.log.length ? '' : 'disabled'}>${ic('desf')}</button></div>
+      <article class="carta sonho" style="--t:#3a357f"><div class="alvo"><h2 id="alvo">${esc(s.w)}</h2></div></article>
+      <button class="bt peq" data-a="bsMulta">${ic('x')}Dica proibida</button>
+      <div class="pistas rotulos">${[['v', 'erro', 'x', 'Errou'], ['am', 'passo', 'pulo', 'Passou'], ['vd', 'ok', 'ok', 'Acertou']].map(([c, v, i, n]) => `<button class="${c}" data-a="bsMarca" data-v="${v}">${ic(i)}<span>${n}</span></button>`).join('')}</div>`, undefined, '#6f6bc4'];
+  },
+  bsUltimo() {
+    return ['telasonho', `<header class="topo"><h1 class="balao" aria-label="Último palpite!">${torto('Último palpite!')}</h1></header>
+      <article class="carta sonho" style="--t:#3a357f"><div class="alvo"><h2 id="alvo">${esc(S.bs.w)}</h2></div></article>
+      <p class="aviso2">Acabou o tempo. Sem mais dicas!</p>
+      <button class="bt" data-a="bsMarca" data-v="nada">${ic('nada')}Não quis tentar</button>
+      <div class="pistas rotulos duas">${[['v', 'erro', 'x', 'Errou'], ['vd', 'ok', 'ok', 'Acertou']].map(([c, v, i, n]) => `<button class="${c}" data-a="bsMarca" data-v="${v}">${ic(i)}<span>${n}</span></button>`).join('')}</div>`, undefined, '#6f6bc4'];
+  },
+  bsDia() {
+    const s = S.bs, ok = s.log.filter(e => e.r === 'ok'), t = T(S.vez), todas = ok.length > 0 && ok.every(e => e.disse);
+    return ['', `${topo('Conte o sonho')}
+      <section class="p especial" style="--fill:var(--m)">${balao('lua', 'Olhos fechados!')}<p>${esc(t.nome)}, conte uma história com as palavras que você adivinhou.</p></section>
+      <section class="p">${balao('ok', ok.length ? 'Toque nas que forem ditas' : 'Nenhum acerto')}${ok.length ? `<div class="op lembrou">${s.log.map((e, i) => e.r === 'ok' ? `<button data-a="bsDisse" data-i="${i}" aria-pressed="${!!e.disse}">${e.disse ? ic('ok') : ''}${esc(e.w)}</button>` : '').join('')}</div><p class="dica">${todas ? 'Lembrou de todas! Mais 2 pontos.' : `Faltam ${ok.filter(e => !e.disse).length}. Não deem pistas!`}</p>` : '<p class="centro">Pode inventar um sonho mesmo assim!</p>'}</section>
+      <div id="barra"><button class="bt az gr" data-a="bsAcorda">${ic('olho')}Acordar</button></div>`, t.cor];
+  },
+  bsPlacar() {
+    const s = S.bs, a = s.log.filter(e => e.r === 'ok'), b = s.log.filter(e => e.r !== 'ok' && e.r !== 'multa'), fim = S.rod >= S.times.length;
+    const lista = L => L.length ? L.map(e => esc(e.w)).join(', ') : 'Nenhuma';
+    return ['', `${topo(`Sonho ${S.rod} de ${S.times.length}`)}
+      <div class="dupla sonhos"><div class="stat" style="--t:var(--f)"><strong>Acertos</strong>${pt(a.length, '#fff', 'g', '#111')}</div><div class="stat" style="--t:var(--d)"><strong>Erros</strong>${pt(b.length, '#fff', 'g', '#111')}</div></div>
+      <section class="p">${balao('olho', 'Quem era quem')}${S.times.map((t, i) => `<div class="esp"><b class="marcado" style="--t:${corDe(t.cor)}">${esc(t.nome)}</b><span class="era">${i === S.vez ? 'Sonhador' : SPAPEL[S.papel[i]][0]}</span>${pt('+' + s.ganho[i])}</div>`).join('')}
+        ${a.length === b.length && a.length && S.papel.includes('v') ? '<p class="dica">Empate! O Vira-Casaca ganhou em dobro.</p>' : ''}${s.log.some(e => e.r === 'multa') ? `<p class="dica">Dica proibida: ${[...new Set(s.log.filter(e => e.r === 'multa').map(e => esc(T(e.quem).nome)))].join(' e ')}.</p>` : ''}</section>
+      <section>${balao('trofeu', 'Placar')}<div class="placar ${S.times.length > 5 ? 'duas' : ''}" style="margin-top:14px">${ordem().map(i => placa(i, T(i).pts)).join('')}</div></section>
+      <section class="p b">${balao('cartas', 'As palavras')}${vis([[CHIP('Acertos'), lista(a)], [CHIP('Erros'), lista(b)]])}</section>
+      <div id="barra"><button class="bt az gr" data-a="bsProx">${ic(fim ? 'trofeu' : 'lua')}${fim ? 'Ver quem ganhou' : 'Próximo sonho'}</button></div>`];
   },
 
   /* ----- partida ----- */
@@ -585,7 +640,7 @@ const TELAS = {
     }
     const o = ordem(), g = T(o[0]), topoDaLista = o.filter(i => compara(o[0], i) === 0), empate = topoDaLista.length > 1, sobra = temBanco() && g.banco > 0;
     const nome = t => (individual() || /^time\s/i.test(t.nome) ? '' : 'Time ') + esc(t.nome), lugar = i => o.findIndex(k => compara(k, i) === 0) + 1;
-    const E = [['melhor', 'estrela', 'Melhor rodada', '#111', '#fff'], ['ok', 'ok', individual() ? jg() === 'stop' ? 'Mais palavras' : 'Mais vitórias' : 'Mais acertos', '#2f8f2d', '#fff'], ['tabu', 'x', 'Boca mais solta', '#d2232a', '#fff'], ['pulo', 'pulo', 'Quem mais pulou', '#f7c300', '#111']].map(([k, i, n, c, txt]) => {
+    const E = [['melhor', 'estrela', 'Melhor rodada', '#111', '#fff'], ['ok', 'ok', individual() ? jg() === 'stop' ? 'Mais palavras' : jg() === 'sonho' ? 'Melhor sonhador' : 'Mais vitórias' : 'Mais acertos', '#2f8f2d', '#fff'], ['tabu', 'x', 'Boca mais solta', '#d2232a', '#fff'], ['pulo', 'pulo', 'Quem mais pulou', '#f7c300', '#111']].map(([k, i, n, c, txt]) => {
       const m = Math.max(...S.times.map(t => t[k]));
       return m > 0 && `<div class="premio" style="--c:${c};--x:${txt}"><div class="cima">${ic(i)}${k === 'melhor' ? pt(m, '#fff', 'g', '#111') : `<b class="num">${m}</b>`}</div><h3>${n}</h3><div class="donos">${S.times.every(t => t[k] === m) ? '<span style="--t:#111">Todos empatados</span>' : S.times.filter(t => t[k] === m).map(t => `<span style="--t:${corDe(t.cor)}">${esc(t.nome)}</span>`).join('')}</div></div>`;
     }).filter(Boolean);
@@ -615,7 +670,7 @@ function ajustaTema() { const h = $('.tema h2'), x = h.firstElementChild; let s 
 function mostra(t, topoDaPagina = true) {
   const muda = !!t && t !== tela && animado();
   if (t) tela = t;
-  if (relogioStop && tela !== 'stop') { paraStop(); if (S?.st) S.st.on = false; }
+  if (relogioStop && tela !== 'stop' && tela !== 'bsNoite') { paraStop(); if (S?.st) S.st.on = false; }
   const [cls, html, cor, fundo] = TELAS[tela]();
   app.className = cls; app.innerHTML = html;
   const b = document.body;
@@ -624,9 +679,10 @@ function mostra(t, topoDaPagina = true) {
   b.classList.toggle('escuro', fundo === '#111');
   b.style.setProperty('--fundo', fundo || 'var(--jogo)');
   if (tela === 'stop') { if ($('.tema')) ajustaTema(); } else if (tela !== 'jogo') b.classList.remove('fimtempo'); else if (tela === 'jogo') { ajusta(); anel(); }
+  if (tela === 'bsNoite' || tela === 'bsUltimo') ajusta();
   ajustaNome(); fogo(); if (tela !== 'jogo' && tela !== 'preparo') ouveMovimento(false);
   if (topoDaPagina) scrollTo(0, 0);
-  if (muda && !['jogo', 'preparo', 'stop'].includes(tela)) entram();
+  if (muda && !['jogo', 'preparo', 'stop', 'bsNoite', 'bsUltimo'].includes(tela)) entram();
 }
 /* ---------- fogo: 3 ou mais acertos seguidos na rodada ---------- */
 const FOGO = 3;
@@ -692,8 +748,8 @@ function ajustaNome() {
   h.style.fontSize = '20px'; const alt = h.clientHeight, larg = h.clientWidth;
   do { h.style.fontSize = s + 'px'; s -= 4; } while (s > 26 && (x.offsetWidth > larg || x.scrollWidth > larg || x.offsetHeight > alt));
 }
-addEventListener('resize', () => { if (tela === 'jogo') { ajusta(); fogo(); } else ajustaNome(); });
-const reajusta = () => tela === 'jogo' ? ajusta() : ajustaNome();
+addEventListener('resize', () => { if (tela === 'jogo') { ajusta(); fogo(); } else if ($('#alvo')) ajusta(); else ajustaNome(); });
+const reajusta = () => $('#alvo') ? ajusta() : ajustaNome();
 if (document.fonts) { Promise.all(['Texto', 'Titulo'].map(f => document.fonts.load('20px ' + f, 'Ação'))).then(reajusta, () => {}); document.fonts.addEventListener?.('loadingdone', reajusta); }
 
 /* ---------- regras ---------- */
@@ -761,7 +817,7 @@ function novaPartida(mostraRegras) {
   if (JOGOS[cfg.jogo].ind) {
     if (pessoas.length < JOGOS[cfg.jogo].ind) { mostra('setup'); $('#pessoa')?.focus(); return; }
     salvaCfg(); S = { id: Date.now(), cfg: JSON.parse(JSON.stringify(cfg)), rod: 1, vez: 0, fase: 'antes', log: [], volta: [], desempate: null, times: novosJogadores() };
-    delete S.cfg.guardado; delete S.cfg.grupos; S.cfg.modo = 'jogo'; S.cfg.regra = 'normal'; if (cfg.jogo === 'impostor') S.cfg.papeis = { ...papeis() };
+    delete S.cfg.guardado; delete S.cfg.grupos; S.cfg.modo = 'jogo'; S.cfg.regra = 'normal'; if (cfg.jogo === 'impostor') S.cfg.papeis = { ...papeis() }; if (cfg.jogo === 'sonho') S.cfg.elenco = { ...elencoSonho() };
     return mostraRegras ? fase('antes') : comecaInd();
   }
   cfg.niveis = cfg.niveis.filter(k => BARALHO[k]?.length); if (!cfg.niveis.length) cfg.niveis = ['f', 'm'];
@@ -779,7 +835,7 @@ function novaPartida(mostraRegras) {
   fase(mostraRegras ? 'antes' : S.esc ? 'escrever' : 'passa');
 }
 
-const comecaInd = () => jg() === 'stop' ? novoTema() : rodadaImp();
+const comecaInd = () => jg() === 'stop' ? novoTema() : jg() === 'sonho' ? comecaSonho() : rodadaImp();
 /* 3 Vezes: a ordem do monte sai do que já aconteceu na rodada; carta pulada vai para o fim */
 function fila() {
   const f = [...S.monte];
@@ -981,7 +1037,7 @@ addEventListener('keydown', e => {   // no computador: setas do teclado
   if (r && tela === 'jogo' && laco && !jan.open) { e.preventDefault(); audio(); if (jg() === 'testa') naTesta(r); else responde(r); }
 });
 function pausa() {
-  if (tela === 'stop') return pausaStop();
+  if (tela === 'stop') return pausaStop(); if (tela === 'bsNoite') return pausaSonho();
   if (tela !== 'jogo' || !laco) return;
   para(); telaAcesa(false); salva(); document.body.classList.remove('fimtempo');
   $('.carta,.deitado').style.visibility = 'hidden';
@@ -1135,8 +1191,79 @@ function confereImp() {
   return true;
 }
 
+/* ---------- Bons Sonhos ---------- */
+const SPAPEL = { a: ['Anjinho', 'Ajude! Cada acerto vale 1 ponto para você.'], b: ['Bicho-Papão', 'Atrapalhe! Cada erro vale 1 ponto para você.'], v: ['Vira-Casaca', 'Você ganha com o lado que terminar na frente. Deu empate? Pontos em dobro!'] };
+/* padrão: sempre um Bicho-Papão a mais que os Anjinhos, porque atrapalhar é mais difícil; o resto é Vira-Casaca */
+function padraoSonho(n) { const m = n - 1, v = m <= 3 ? 0 : m % 2 ? 2 : 1, a = Math.floor((m - v - 1) / 2); return { n, a, b: m - v - a }; }
+const elencoSonho = () => cfg.elenco?.n === pessoas.length ? cfg.elenco : padraoSonho(pessoas.length);
+const viras = e => e.n - 1 - e.a - e.b;
+function podeElenco(k, d) { const e = { ...elencoSonho() }; e[k] += d; return e[k] >= 1 && viras(e) >= 0; }
+/* evita três Anjinhos seguidos na ordem das dicas, que deixariam o Sonhador confiante demais */
+function sorteiaElenco(e) {
+  const p = [...Array(e.a).fill('a'), ...Array(e.b).fill('b'), ...Array(viras(e)).fill('v')];
+  let t = 0; do embaralha(p); while (/aaa/.test(p.join('') + p.slice(0, 2).join('')) && ++t < 200);
+  return p;
+}
+const despertos = () => Array.from({ length: S.times.length - 1 }, (_, k) => (S.vez + 1 + k) % S.times.length);   // na ordem da roda, a partir do Sonhador
+let sonhosUsados = new Set(ler('sonhos', []));
+function sorteiaSonho() {
+  let L = SONHOS.filter(w => !sonhosUsados.has(w)); if (!L.length) { sonhosUsados.clear(); L = SONHOS.filter(w => w !== S.bs?.w); }
+  const w = sorteia(L); sonhosUsados.add(w); gravar('sonhos', [...sonhosUsados]); return w;
+}
+function comecaSonho() { S.vez = Math.floor(Math.random() * S.times.length); S.times.forEach(t => { t.bruto = 0; t.multa = 0; }); novoSonho(); }
+function novoSonho() {
+  const p = sorteiaElenco(S.cfg.elenco); S.papel = S.times.map(() => null); despertos().forEach((i, k) => { S.papel[i] = p[k]; });
+  Object.assign(S, { i: 0, aberto: false, bs: { w: sorteiaSonho(), log: [], resta: S.cfg.tempo * 1000, on: false } }); fase('bsVer');
+}
+function correSonho() { paraStop(); S.bs.on = true; fimStop = performance.now() + S.bs.resta; tiqueStop = 0; telaAcesa(true); relogioStop = setInterval(bateSonho, 100); bateSonho(); }
+function bateSonho() {
+  const s = S.bs, agora = performance.now(); s.resta = Math.max(0, fimStop - agora); const r = s.resta / 1000;
+  const el = $('#segstop'), txt = mmss(s.resta); if (el && el.textContent !== txt) el.textContent = txt;
+  const f = $('.tempo i'); if (f) f.style.transform = `scaleX(${(r / S.cfg.tempo).toFixed(3)})`;
+  document.body.classList.toggle('fimtempo', r <= 10 && r > 0);
+  if (r <= 10 && r > 0 && agora >= tiqueStop) { som.tique(10 - r, par = !par); tiqueStop = agora + 1000; }
+  if (s.resta <= 0) { paraStop(); s.on = false; fecha(); som.fim(); vibra([200, 90, 500]); fase('bsUltimo'); }
+}
+function pausaSonho() {
+  if (!S.bs.on) return; paraStop(); S.bs.on = false; telaAcesa(false); salva(); fecha(); $('.sonho').style.visibility = 'hidden';
+  const t = T(S.vez); janela(`<div class="daVez" style="--t:${corDe(t.cor)}"><p>Quem sonha é</p><h2 class="qualtema">${esc(t.nome)}</h2></div><button class="bt az gr" id="jsim" aria-label="Voltar ao jogo">${ic('play')}</button><div class="linha"><button class="bt peq" id="jini" aria-label="Início">${ic('casa')}</button><button class="bt peq" id="jfim">${ic('bandeira')}Encerrar</button></div>`, 'JOGO PAUSADO');
+  $('#jsim').onclick = () => { audio(); fecha(); mostra('bsNoite'); correSonho(); };
+  $('#jini').onclick = () => { fecha(); mostra('inicio'); };
+  $('#jfim').onclick = () => { pergunta('Encerrar partida?', 'Vale o placar atual, sem este sonho.', 'Encerrar', () => acaba(true)); $('#jnao').onclick = () => { fecha(); S.bs.on = true; mostra('bsNoite'); pausaSonho(); }; };
+}
+/* o Sonhador está ouvindo: som e vibração são sempre os mesmos, seja qual for o resultado */
+const avisoIgual = () => { som.tecla(); vibra(30); };
+/* quem ajuda quem: recebe acertos, erros e se o Sonhador lembrou de tudo */
+function pontosSonho(p, a, b, tudo) {
+  if (!p) return a + (tudo && a ? 2 : 0); if (p === 'a') return a; if (p === 'b') return b;
+  return a === b ? a * 2 : Math.max(a, b);   // vai com quem estiver ganhando; empate vale o dobro
+}
+function acordaSonho() {
+  const L = S.bs.log, a = L.filter(e => e.r === 'ok'), b = L.filter(e => e.r === 'erro' || e.r === 'passo').length;
+  S.bs.ganho = S.times.map((_, i) => pontosSonho(S.papel[i], a.length, b, a.every(e => e.disse)));
+  S.times.forEach((t, i) => { const g = S.bs.ganho[i]; t.bruto += g; t.melhor = Math.max(t.melhor, g); t.multa += L.filter(e => e.r === 'multa' && e.quem === i).length; t.tabu = t.multa; t.pts = Math.max(0, t.bruto - t.multa); t.des = [-t.multa]; });
+  T(S.vez).ok = a.length; som.vitoria(); vibra([80, 60, 200]); fase('bsPlacar');
+}
+
 /* ---------- toques ---------- */
 const ACOES = {
+  bsAbre() { if (performance.now() - ultimoToque < 700) return; ultimoToque = performance.now(); S.aberto = true; mostra(null); },
+  bsFecha() { if (performance.now() - ultimoToque < 700) return; ultimoToque = performance.now(); S.aberto = false; if (++S.i >= S.times.length - 1) return fase('bsPronto'); salva(); mostra(null); },
+  bsDorme() { cheia(); avisoIgual(); S.fase = 'bsNoite'; salva(); mostra('bsNoite'); correSonho(); },
+  bsMarca(d) {
+    if (performance.now() - ultimoToque < 260) return; ultimoToque = performance.now();
+    const s = S.bs; if (S.fase === 'bsNoite' && !s.on) return; avisoIgual(); if (d.v !== 'nada') s.log.push({ w: s.w, r: d.v });
+    if (S.fase === 'bsUltimo') return fase('bsDia');
+    s.w = sorteiaSonho(); salva(); mostra(null, false);
+  },
+  bsDesfaz() { const s = S.bs, e = s.log.pop(); if (!e) return; avisoIgual(); sonhosUsados.delete(s.w); s.w = e.w; salva(); mostra(null, false); },
+  bsMulta() {   // a carta sai do jogo e quem falou perde 1 ponto no placar
+    janela(`${balao('x', 'Quem falou?')}<div class="placar votos">${despertos().map(i => `<button class="placa" style="--t:${corDe(T(i).cor)}" data-a="bsCulpa" data-i="${i}"><span>${esc(T(i).nome)}</span></button>`).join('')}</div><p class="dica">Perde 1 ponto. Avisem o Sonhador que a palavra mudou!</p><button class="bt peq" data-a="fecha">Voltar</button>`);
+  },
+  bsCulpa(d) { const s = S.bs; fecha(); avisoIgual(); s.log.push({ w: s.w, r: 'multa', quem: +d.i }); s.w = sorteiaSonho(); salva(); mostra(null, false); },
+  bsDisse(d) { const e = S.bs.log[+d.i]; e.disse = !e.disse; salva(); mostra(null, false); },
+  bsAcorda() { acordaSonho(); },
+  bsProx() { if (S.rod >= S.times.length) return acaba(true); S.rod++; S.vez = (S.vez + 1) % S.times.length; novoSonho(); },
   letra(d) {   // trava e o tempo recomeça para o próximo; tocar de novo só solta a letra
     const s = S.st; if (!s.on) return; const tem = s.usadas.includes(d.v);
     s.usadas = tem ? s.usadas.filter(l => l !== d.v) : [...s.usadas, d.v]; vibra(tem ? 20 : 35);
@@ -1153,6 +1280,7 @@ const ACOES = {
   proxTema() { confirmaTema(); },
   /* os dois botões ficam no mesmo lugar: a pausa evita que um toque duplo mostre a palavra do próximo */
   abreCarta() { if (performance.now() - ultimoToque < 700) return; ultimoToque = performance.now(); S.aberto = true; mostra(null); }, fechaCarta() { if (performance.now() - ultimoToque < 700) return; ultimoToque = performance.now(); S.aberto = false; if (S.rever) { S.rever = false; return fase('debate'); } if (++S.i >= S.times.length) return fase('debate'); salva(); mostra(null); },
+  elenco(d) { if (!podeElenco(d.k, +d.d)) return; const e = { ...elencoSonho() }; e[d.k] += +d.d; cfg.elenco = e; salvaCfg(); mostra(null, false); },
   papel(d) { if (!podePapel(d.k, +d.d)) return; const p = { ...papeis() }; p[d.k] += +d.d; cfg.papeis = p; salvaCfg(); mostra(null, false); },
   esqueci() { mostra('esqueceu'); }, voltaDebate() { mostra('debate'); }, reve(d) { S.i = +d.i; S.rever = true; S.aberto = false; fase('ver'); },
   votar() { S.acus = null; fase('voto'); },
@@ -1168,7 +1296,7 @@ const ACOES = {
   outraImp() { S.rod++; rodadaImp(); }, acabaImp() { acaba(true); },
   inicio() { mostra('inicio'); }, regras() { aba = 0; mostra('regras'); }, aba(d) { aba = +d.i; mostra(null, false); }, ajustes() { histAberto = false; mostra('ajustes'); },
   setup() {
-    const abre = () => { corAberta = -1; maisAberto = cfg.jogo !== 'impostor' && ritmoAtual() < 0; mostra('setup'); };
+    const abre = () => { corAberta = -1; maisAberto = !['impostor', 'sonho'].includes(cfg.jogo) && ritmoAtual() < 0; mostra('setup'); };
     if (S && S.fase !== 'fim') pergunta('Começar outro jogo?', 'A partida atual será apagada quando a nova começar.', 'Novo jogo', abre); else abre();
   },
   async cheia() { if (await cheia()) mostra('inicio'); else janela(balao('cheia', 'Não abriu') + '<p>O navegador não deixou. Instalado no celular, o jogo já abre em tela cheia.</p><button class="bt az" data-a="fecha">Entendi</button>'); },
@@ -1212,8 +1340,8 @@ const ACOES = {
   },
   familia() { mostra('familia'); },
   responder(d) { responde(d.v); },
-  jogo(d) { if (d.v !== cfg.jogo) { trocaJogo(d.v); salvaCfg(); } mostra('inicio'); },
-  armario() { mostra('armario'); },
+  jogo(d) { rolagem = scrollY; if (d.v !== cfg.jogo) { trocaJogo(d.v); salvaCfg(); } mostra('inicio'); },
+  armario() { mostra('armario'); scrollTo(0, rolagem); },
   volta() { mostra(voltaPara); },
   noite() { voltaPara = 'armario'; mostra('noite'); },
   zeraNoite() { pergunta('Começar outra noite?', 'As vitórias de todos os times voltam a zero.', 'Zerar placar', () => { noite = []; gravar('noite', noite); mostra(); }); },
@@ -1233,7 +1361,7 @@ const ACOES = {
   roubou(d) { const e = S.log.at(-1); if (d.i === '') delete e.roubo; else { e.roubo = +d.i; som.ok(); vibra(60); } fase('revisao'); },
   comecar() { const resto = $('#pessoa')?.value; if (resto?.trim()) poePessoas(resto); cheia(); novaPartida(true); },
   entendi() { if (individual()) return comecaInd(); fase(S.esc ? 'escrever' : 'passa'); },
-  continuar() { cheia(); if (S.fase === 'stop') { S.st.on = false; mostra('stop'); return pausaStop(); } if (S.fase === 'ver') S.aberto = false; if (S.fase === 'jogo') { mostra('jogo'); pausaDeNovo(); } else mostra(S.fase); },
+  continuar() { cheia(); if (S.fase === 'bsVer') S.aberto = false; if (S.fase === 'bsNoite') { mostra('bsNoite'); S.bs.on = true; return pausaSonho(); } if (S.fase === 'stop') { S.st.on = false; mostra('stop'); return pausaStop(); } if (S.fase === 'ver') S.aberto = false; if (S.fase === 'jogo') { mostra('jogo'); pausaDeNovo(); } else mostra(S.fase); },
   abrirEsc() { S.esc.aberto = true; salva(); mostra(); $('#cw')?.focus(); },
   apagaCarta(d) { S.casa[(S.esc.t + 1) % S.times.length].splice(+d.i, 1); salva(); mostra(null, false); },
   proxEsc() { guardaFamilia(S.casa[(S.esc.t + 1) % S.times.length]); S.esc = { t: S.esc.t + 1, aberto: false, r: ['', '', '', '', '', ''] }; if (S.esc.t >= S.times.length) { delete S.esc; fase('passa'); } else { salva(); mostra(); } },
@@ -1280,7 +1408,7 @@ document.addEventListener('submit', e => {
   else { S.casa[(S.esc.t + 1) % S.times.length].push({ n: 'c', w, p: pr }); S.esc.r = ['', '', '', '', '', '']; salva(); }
   mostra(); $('#' + L + 'w')?.focus();
 });
-jan.addEventListener('cancel', e => { if (tela === 'jogo' || tela === 'stop') e.preventDefault(); });
+jan.addEventListener('cancel', e => { if (tela === 'jogo' || tela === 'stop' || tela === 'bsNoite' && !S.bs.on) e.preventDefault(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pausa(); });
 addEventListener('pagehide', () => { if (laco || relogioStop) salva(); });
 
@@ -1290,7 +1418,7 @@ try {
   addEventListener('popstate', () => {
     if (tela === 'armario' && !jan.open) return history.back();
     history.pushState({ b: 1 }, '');
-    if (tela === 'jogo' || tela === 'stop' && S.st.comecou) { if (!jan.open) pausa(); } else if (jan.open) fecha(); else mostra(['noite', 'sorteio'].includes(tela) ? voltaPara : tela === 'inicio' ? 'armario' : 'inicio');
+    if (tela === 'jogo' || tela === 'bsNoite' || tela === 'stop' && S.st.comecou) { if (!jan.open) pausa(); } else if (jan.open) fecha(); else { if (tela === 'inicio') ACOES.armario(); else mostra(['noite', 'sorteio'].includes(tela) ? voltaPara : 'inicio'); }
   });
 } catch {}
 

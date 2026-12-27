@@ -510,3 +510,20 @@ prova:entrevista de emprego
 academia:caminhada
 dieta:jejum
 `.trim().split('\n').map(l => l.split(':'));
+// Bons Sonhos: só palavras concretas, fáceis de imaginar e de encaixar numa história.
+window.SONHOS = `
+gato rato coelho cavalo vaca porco ovelha cabra galinha galo pato leão tigre elefante girafa macaco zebra urso lobo raposa jacaré cobra tartaruga sapo tubarão baleia golfinho polvo caranguejo pinguim papagaio coruja pombo águia avestruz pavão borboleta abelha formiga mosquito barata aranha caracol camelo canguru panda rinoceronte capivara onça tucano morcego dinossauro unicórnio dragão tatu bicho-preguiça gorila lhama búfalo pantera hiena foca lagosta água-viva piranha flamingo cisne urubu corvo periquito joaninha grilo vaga-lume escorpião lagartixa camaleão pônei esquilo beija-flor
+abacaxi banana laranja limão melancia morango coco abacate cenoura batata tomate alface cebola alho milho pizza hambúrguer cachorro-quente coxinha pastel brigadeiro bolo sorvete chocolate pudim gelatina pipoca queijo ovo café leite churrasco linguiça lasanha sopa feijoada chiclete pirulito mel pimenta paçoca omelete panqueca sushi abóbora berinjela cogumelo bacon algodão-doce churros torta vinho champanhe azeitona castanha
+cama travesseiro cobertor sofá cadeira mesa geladeira fogão liquidificador panela colher garfo faca copo prato garrafa esponja vassoura balde aspirador chuveiro sabonete toalha privada espelho pente tapete cortina janela porta chave campainha escada elevador telhado lâmpada vela ventilador relógio despertador vaso almofada gaveta berço mamadeira chupeta fralda banheira torneira lareira chaminé
+camisa vestido saia meia sapato chinelo bota chapéu óculos luva cachecol pijama biquíni cueca gravata anel colar bolsa mochila mala guarda-chuva botão zíper peruca máscara fantasia coroa capacete avental bengala
+nariz boca orelha dente língua dedo umbigo joelho pé bigode barba osso esqueleto cérebro
+sol lua estrela nuvem chuva arco-íris raio neve fogo vento praia areia onda rio cachoeira ilha montanha vulcão floresta deserto árvore flor cacto pedra lama planeta foguete eclipse meteoro furacão caverna
+escola professora caderno lápis borracha régua tesoura cola livro mapa globo jornal carta calendário microscópio telescópio
+carro moto bicicleta ônibus caminhão trem avião helicóptero barco navio submarino táxi ambulância trator patinete skate patins pneu semáforo ponte túnel canoa paraquedas carroça bondinho limusine guindaste
+bola goleiro medalha troféu apito pipa pião boneca videogame baralho dominó xadrez dado balanço escorregador bambolê palhaço circo mágico balão presente carnaval carrossel roda-gigante montanha-russa boliche fantoche
+noiva rei rainha princesa castelo bruxa fantasma vampiro zumbi múmia monstro fada sereia pirata robô extraterrestre ninja cavaleiro gigante lobisomem anjo diabo saci cupido espantalho gladiador
+médico dentista enfermeira bombeiro policial ladrão garçom padeiro cabeleireiro motorista piloto astronauta cantor pintor pescador carteiro detetive espião juiz veterinário fotógrafo bailarina
+hospital farmácia supermercado padaria restaurante cinema teatro banco igreja zoológico fazenda hotel aeroporto prisão museu biblioteca cemitério garagem jardim labirinto farol moinho iglu cabana
+telefone computador televisão rádio câmera violão piano bateria flauta tambor pandeiro microfone sanfona violino trompete sino martelo prego serrote furadeira corda cadeado lanterna bússola binóculo ímã agulha
+bebê vovó gêmeos beijo abraço lágrima espirro soluço cócegas xixi pum tatuagem perfume batom dinheiro moeda cofre ouro diamante tesouro termômetro injeção curativo lixo fumaça fogueira gaiola aquário ninho coleira pena asa escudo espada canhão bomba âncora caixão presépio trenó algema sirene
+`.trim().split(/\s+/);

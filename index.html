@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Caixa de Jogos do Tuki</title>
-<meta name="claude:search" content="A Caixa de Jogos do Tuki reúne seis jogos de festa em português para jogar no mesmo celular: Stop, Impostor, Batu (palavras proibidas), 3 Vezes (as mesmas cartas em três fases), Tá na Cara (celular na testa, com resposta por movimento) e Mímica. Tem mais de 3.000 cartas.">
+<meta name="claude:search" content="A Caixa de Jogos do Tuki reúne sete jogos de festa em português para jogar no mesmo celular: Stop, Impostor, Bons Sonhos (adivinhar de olhos fechados), Batu (palavras proibidas), 3 Vezes (as mesmas cartas em três fases), Tá na Cara (celular na testa, com resposta por movimento) e Mímica. Tem mais de 3.000 cartas.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111111">
 <meta name="mobile-web-app-capable" content="yes">
@@ -84,6 +84,11 @@ button[disabled]{opacity:.4;pointer-events:none}
 .caixas strong{display:block;font:clamp(29px,8.6vw,40px)/1 Titulo;font-weight:400}.caixas small{display:block;font:min(5.4vw,23px)/1.08 Texto;margin-top:4px;text-wrap:pretty}
 .pe{gap:18px;padding-bottom:8px}.pe .bt{font-size:min(5.2vw,22px);min-height:54px;padding:6px;gap:8px;white-space:nowrap}
 .caixas .bt{min-height:clamp(62px,8.6dvh,96px)}.caixas .bt>span{padding:3px 0 5px}.caixas small{font-size:min(5vw,21px);margin-top:2px}.caixas{gap:clamp(13px,1.8dvh,20px);padding:4px 0}.caixas strong{font-size:clamp(27px,8vw,38px)}
+/* o menu rola: cada caixa tem a altura que fica bonita, sem se espremer na primeira tela */
+#app.armario{justify-content:flex-start;gap:30px;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+.armario .caixas{flex:none;gap:34px;padding:12px 0 6px}.armario .caixas .bt{min-height:clamp(128px,35vw,164px)}.armario .caixas .bt>span{padding:16px 0 14px}
+.armario .caixas img{width:clamp(118px,33vw,156px)}.armario .caixas strong{font-size:clamp(34px,10vw,48px)}.armario .caixas small{font-size:clamp(20px,5.7vw,26px);margin-top:7px}.armario .caixas em{top:-19px}
+.armario .pe .bt{min-height:66px}
 /* placar da noite e sorteio */
 .partida{min-height:58px;font-size:26px}.partida+.partida{border-top:3px solid #1112}.partida img{width:46px;height:46px;flex:none}.partida span{flex:1;margin-left:10px}.partida b{font-weight:400}
 .aviso2{text-align:center;color:#0b2c45;font-size:23px;margin:-8px 0}
@@ -102,6 +107,13 @@ button[disabled]{opacity:.4;pointer-events:none}
 .tema{border:6px solid #111;background:#741535;color:#fff;display:flex;flex:1;min-height:180px;max-height:430px;transform:rotate(-.6deg)}.tema h2{flex:1;min-width:0;display:grid;place-items:center;text-align:center;font-family:Texto;font-weight:400;line-height:1;text-transform:uppercase;padding:16px 14px 8px;overflow:hidden}
 .qualtema{font-size:min(11vw,46px);text-wrap:balance;overflow-wrap:anywhere}
 .acertos{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--t);color:#fff;padding:7px 9px 7px 14px;margin-top:9px;font:27px/1 Titulo}.acertos span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.acertos .passo{flex:none}.acertos .pt{border-color:#111}
+/* Bons Sonhos */
+.marca h1.duas{font-size:min(25vw,11.5dvh,130px);line-height:.9}.marca h1.duas>span{display:grid;justify-items:center}
+#app.telasonho{height:100dvh;min-height:0;gap:16px;user-select:none;-webkit-user-select:none;touch-action:manipulation}.telasonho .faixa{height:58px;padding:0;gap:8px}.telasonho .faixa button{width:74px}.telasonho .faixa button:disabled{opacity:.4}
+.telasonho .tempo{background:#111;color:#fff;display:grid;place-items:center}.telasonho .tempo b{font-size:32px}
+.sonho{margin-top:0}.sonho .alvo{flex:1;padding:20px 20px;clip-path:polygon(6px 5px,calc(100% - 3px) 8px,calc(100% - 3px) calc(100% - 4px),3px 100%)}
+#app .rotulos{margin:4px 0 2px}.telasonho .aviso2{color:#fff;margin:0}.rotulos.duas{grid-template-columns:1fr 1fr}.pistas.rotulos button{flex-direction:column;gap:4px;height:clamp(84px,13dvh,108px);font:23px/1 Titulo;padding:0}.pistas.rotulos button .i:first-child{width:36px;height:36px;stroke-width:5;opacity:1}
+.lembrou button{min-height:58px;font-size:28px}.lembrou button[aria-pressed=true]{background:var(--f)}.era{flex:1;text-align:right}.sonhos{grid-template-columns:1fr 1fr}
 /* Impostor */
 .passe>p{font-size:29px;line-height:1.1;text-align:center}.segredo{text-align:center}.segredo>p:first-of-type{font-size:34px}.palavra{font:46px/1.05 Titulo;text-align:center;overflow-wrap:anywhere}
 .ordem{list-style:none;counter-reset:o;margin:14px 0 0;padding:0;display:grid;gap:8px}.ordem li{counter-increment:o;background:var(--t);color:#fff;font:27px/1 Titulo;padding:10px 12px}.ordem li::before{content:counter(o) ". "}.civis{width:158px;text-align:center}.esp .palavra{font-weight:400;font-size:34px;text-align:right}
