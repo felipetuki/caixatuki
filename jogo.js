@@ -174,9 +174,12 @@ function nota(freq, ini, dur, vol = .4, ate, corte = 900) {
 }
 const som = {
   tecla() { nota(262, 0, .12, .5, 196); },
-  ok() { nota(392, 0, .2, .45); nota(523, .1, .32, .45); },
-  pulo() { nota(330, 0, .24, .4, 220); },
-  tabu() { nota(175, 0, .34, .7, 130); nota(147, .2, .5, .7, 98); },
+  /* acerto sobe, erro é um "én-én" grave, pulo é um escorregão com vento: dá para saber sem olhar */
+  ok() { nota(523, 0, .16, .45, 0, 2200); nota(659, .09, .16, .45, 0, 2200); nota(784, .18, .42, .5, 0, 2200); },
+  pulo() { sopro(.26, 500, 2600, .4); nota(294, 0, .24, .45, 587, 1600); },
+  tabu() { for (const t of [0, .22]) { nota(208, t, t ? .42 : .17, .45, t ? 165 : 0, 1300); nota(220, t, t ? .42 : .17, .36, t ? 175 : 0, 1300); } },
+  /* Bons Sonhos: um "dim-dom" de sino, sempre igual, só para dizer que a carta mudou */
+  carta() { sopro(.22, 400, 2400, .35); nota(659, .06, .5, .5, 0, 2600); nota(1318, .06, .3, .14, 0, 3200); nota(440, .3, 1, .55, 0, 2600); nota(880, .3, .6, .16, 0, 3200); },
   fim() { [0, .3, .6].forEach(t => nota(196, t, .3, .65, 165)); nota(131, .9, 1.4, .8, 82); nota(196, .9, 1.4, .35, 123); },
   tique(r, forte) { nota(forte ? 150 : 118, 0, .2, .55 + (15 - r) * .02, forte ? 78 : 66, 600); },
   vitoria() { [262, 330, 392, 523].forEach((f, i) => nota(f, i * .16, i === 3 ? .8 : .3, .45)); },
@@ -1232,7 +1235,7 @@ function pausaSonho() {
   $('#jfim').onclick = () => { pergunta('Encerrar partida?', 'Vale o placar atual, sem este sonho.', 'Encerrar', () => acaba(true)); $('#jnao').onclick = () => { fecha(); S.bs.on = true; mostra('bsNoite'); pausaSonho(); }; };
 }
 /* o Sonhador está ouvindo: som e vibração são sempre os mesmos, seja qual for o resultado */
-const avisoIgual = () => { som.tecla(); vibra(30); };
+const avisoIgual = () => { som.carta(); vibra([70, 50, 70]); };
 /* quem ajuda quem: recebe acertos, erros e se o Sonhador lembrou de tudo */
 function pontosSonho(p, a, b, tudo) {
   if (!p) return a + (tudo && a ? 2 : 0); if (p === 'a') return a; if (p === 'b') return b;
