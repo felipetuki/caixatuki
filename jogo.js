@@ -178,8 +178,12 @@ const som = {
   ok() { nota(523, 0, .16, .45, 0, 2200); nota(659, .09, .16, .45, 0, 2200); nota(784, .18, .42, .5, 0, 2200); },
   pulo() { sopro(.26, 500, 2600, .4); nota(294, 0, .24, .45, 587, 1600); },
   tabu() { for (const t of [0, .22]) { nota(208, t, t ? .42 : .17, .45, t ? 165 : 0, 1300); nota(220, t, t ? .42 : .17, .36, t ? 175 : 0, 1300); } },
-  /* Bons Sonhos: um "dim-dom" de sino, sempre igual, só para dizer que a carta mudou */
-  carta() { sopro(.22, 400, 2400, .35); nota(659, .06, .5, .5, 0, 2600); nota(1318, .06, .3, .14, 0, 3200); nota(440, .3, 1, .55, 0, 2600); nota(880, .3, .6, .16, 0, 3200); },
+  /* Bons Sonhos: harpa que sobe e estrelinhas que caem, como cena de sonho; sempre igual, só para dizer que a carta mudou */
+  carta() {
+    [392, 440, 494, 587, 740, 784, 880, 988, 1175, 1480].forEach((f, i) => nota(f, i * .055, .75 - i * .02, .2 + i * .008, 0, 3600));
+    [1568, 1175, 1480, 988].forEach((f, i) => nota(f, .62 + i * .13, .8, .2 - i * .02, 0, 4200));
+    nota(392, .62, 1.3, .2, 0, 2400); nota(587, .62, 1.3, .16, 0, 2400);
+  },
   fim() { [0, .3, .6].forEach(t => nota(196, t, .3, .65, 165)); nota(131, .9, 1.4, .8, 82); nota(196, .9, 1.4, .35, 123); },
   tique(r, forte) { nota(forte ? 150 : 118, 0, .2, .55 + (15 - r) * .02, forte ? 78 : 66, 600); },
   vitoria() { [262, 330, 392, 523].forEach((f, i) => nota(f, i * .16, i === 3 ? .8 : .3, .45)); },
