@@ -1,6 +1,7 @@
 'use strict';
 /* Tuki: Batu, 3 Vezes, Tá na Cara e Mímica. Tudo roda no celular; nada sai dele. */
 
+const VERSAO = 39;   // igual ao número do sw.js
 const $ = s => document.querySelector(s);
 const app = $('#app'), jan = $('#jan');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -103,7 +104,7 @@ if (ler('cores', 1) !== 2) {
   if (S) { troca(S.times); gravar('jogo', S); }
   gravar('cores', 2);
 }
-let rolagem = 0, tela = 'armario', corAberta = -1, aba = 0, histAberto = false, maisAberto = false;
+let novaVersao = false, rolagem = 0, tela = 'armario', corAberta = -1, aba = 0, histAberto = false, maisAberto = false;
 const salvaCfg = () => gravar('cfg', cfg);
 const salva = () => gravar(chaveS(), S);
 
@@ -393,7 +394,7 @@ const TELAS = {
       <button class="bt" data-a="cfg" data-k="anima" data-v="${!cfg.anima}">${ic(cfg.anima ? 'x' : 'play')}${cfg.anima ? 'Remover animações' : 'Ativar animações'}</button>
       <section class="p">${balao('cartas', 'Cartas usadas')}<div class="esp"><b class="num">${usadas.size}</b><button class="bt am peq" data-a="zerar" ${usadas.size ? '' : 'disabled'}>${ic('rep')}Zerar</button></div></section>
       <section class="p b">${balao('lapis', 'Nossas cartas')}<div class="esp"><b class="num">${familia.length}</b><button class="bt peq" data-a="familia">${ic('olho')}Ver</button></div></section>
-      <section class="p">${balao('lixo', 'Cartas removidas')}<div class="esp"><b class="num">${ruins.size + ruinsMimica.size}</b><button class="bt peq" data-a="devolver" ${ruins.size + ruinsMimica.size ? '' : 'disabled'}>${ic('desf')}Devolver</button></div></section>${telaHistorico()}`];
+      <section class="p">${balao('lixo', 'Cartas removidas')}<div class="esp"><b class="num">${ruins.size + ruinsMimica.size}</b><button class="bt peq" data-a="devolver" ${ruins.size + ruinsMimica.size ? '' : 'disabled'}>${ic('desf')}Devolver</button></div></section>${telaHistorico()}<p class="aviso2" style="margin:0">Versão ${VERSAO}</p>`];
   },
 
   setup() {
@@ -689,6 +690,7 @@ function mostra(t, topoDaPagina = true) {
   if (tela === 'bsNoite' || tela === 'bsUltimo') ajusta();
   ajustaNome(); fogo(); if (tela !== 'jogo' && tela !== 'preparo') ouveMovimento(false);
   if (topoDaPagina) scrollTo(0, 0);
+  if (novaVersao && tela === 'armario') return location.reload();
   if (muda && !['jogo', 'preparo', 'stop', 'bsNoite', 'bsUltimo'].includes(tela)) entram();
 }
 /* ---------- fogo: 3 ou mais acertos seguidos na rodada ---------- */
@@ -1432,4 +1434,12 @@ try {
 if (S && !TELAS[S.fase]) S = null;
 mostra('armario');
 if (animado()) entram();
-if ('serviceWorker' in navigator && location.protocol === 'https:' || location.hostname === 'localhost') navigator.serviceWorker?.register('sw.js').catch(() => {});
+/* versão nova: procura ao abrir e ao voltar para o app; troca sozinha, mas nunca no meio de uma partida */
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  const tinha = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!tinha || novaVersao) return; novaVersao = true;
+    if (tela === 'armario' && !jan.open) location.reload();
+  });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); })).catch(() => {});
+}
